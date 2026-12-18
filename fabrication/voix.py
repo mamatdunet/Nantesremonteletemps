@@ -30,7 +30,7 @@ def etapes():
 
 
 def appel(chemin, cle, corps=None):
-    req = urllib.request.Request(API + chemin, headers={"xi-api-key": cle, "Content-Type": "application/json"},
+    req = urllib.request.Request(API + chemin, headers=dict({"Content-Type": "application/json"}, **({"xi-api-key": cle} if cle else {})),
                                  data=json.dumps(corps).encode() if corps else None)
     with urllib.request.urlopen(req, timeout=180) as r:
         return r.read()
@@ -38,7 +38,7 @@ def appel(chemin, cle, corps=None):
 
 def main():
     cle = os.environ.get("ELEVENLABS_API_KEY")
-    if not cle or len(sys.argv) < 2:
+    if len(sys.argv) < 2:   # sans clé dans l'environnement, on compte sur un secret réseau qui l'ajoute à la requête
         sys.exit(__doc__)
     if sys.argv[1] == "--voix":
         for v in json.loads(appel("/voices", cle))["voices"]:
