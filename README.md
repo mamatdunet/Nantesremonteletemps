@@ -11,7 +11,7 @@ L'idée et le choix des missions viennent de Matthieu (mamatdunet). La réalisat
 ## Contenu
 
 - `index.html` : la visionneuse (Leaflet), servie telle quelle comme site statique.
-- `visite.js` : les étapes de la visite commentée ; `visite-moteur.js` : son déroulement (lecture automatique, sous-titres, lieux mis en lumière, photos obliques). `audio/` : la voix off, à fabriquer avec `fabrication/voix.py` (ElevenLabs) ; sans elle, la voix de synthèse du navigateur prend le relais.
+- `visite.js` : les étapes de la visite commentée ; `visite-moteur.js` : son déroulement (lecture automatique, sous-titres, lieux mis en lumière, photos obliques). `audio/` : la voix off, une piste par étape, et `audio/reperes.js`, l'instant où commence chaque phrase ; fabriqués avec ElevenLabs par `fabrication/voix.py` (voix d'identifiant `6vTyAgAT8PncODBcLjRf`), à relancer après toute retouche de `visite.js`.
 - `lieux.js` : les repères (`LIEUX`) et les photos obliques (`OBLIQUES`) ; `obliques/` : les images.
 - `tiles1923/`, `tiles1947/`, `tiles1965/` et leurs index `.js` : pyramides de tuiles de 2 048 px sur une grille commune (niveau 8 = 5 cm par pixel, présent sur le centre seulement).
 - `demarche.html`, `sources.html` : fabriquées à partir de `DEMARCHE.md` et `SOURCES.md` par `fabrication/pages.py` (`pip install markdown`).
