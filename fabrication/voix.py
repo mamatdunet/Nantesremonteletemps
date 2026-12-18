@@ -13,12 +13,14 @@ s'en sert pour les sous-titres, les zones mises en lumière et les fondus.
 
 Aucune dépendance hors de la bibliothèque standard.
 """
-import base64, json, os, sys, urllib.request
+import base64, json, os, sys, urllib.error, urllib.request
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 API = "https://api.elevenlabs.io/v1"
-MODELE = "eleven_multilingual_v2"
-REGLAGES = {"stability": 0.55, "similarity_boost": 0.75, "style": 0.15, "use_speaker_boost": True}
+MODELE = os.environ.get("MODELE", "eleven_v3")   # MODELE=eleven_multilingual_v2 pour le modèle précédent
+V3 = MODELE.startswith("eleven_v3")
+# Eleven v3 n'accepte que trois valeurs de stabilité (0, 0.5, 1) et ne prend pas le texte voisin
+REGLAGES = {"stability": 0.5, "similarity_boost": 0.75} if V3 else {"stability": 0.55, "similarity_boost": 0.75, "style": 0.15, "use_speaker_boost": True}
 REPERES = os.path.join(RACINE, "audio", "reperes.js")
 
 
@@ -32,8 +34,11 @@ def etapes():
 def appel(chemin, cle, corps=None):
     req = urllib.request.Request(API + chemin, headers=dict({"Content-Type": "application/json"}, **({"xi-api-key": cle} if cle else {})),
                                  data=json.dumps(corps).encode() if corps else None)
-    with urllib.request.urlopen(req, timeout=180) as r:
-        return r.read()
+    try:
+        with urllib.request.urlopen(req, timeout=180) as r:
+            return r.read()
+    except urllib.error.HTTPError as e:
+        sys.exit("ElevenLabs a refusé (%d) : %s" % (e.code, e.read().decode("utf-8", "replace")[:600]))
 
 
 def main():
@@ -57,9 +62,9 @@ def main():
         texte = " ".join(phrases)
         corps = {"text": texte, "model_id": MODELE, "voice_settings": REGLAGES}
         # le texte voisin aide la voix à garder le même ton d'une étape à l'autre
-        if i > 1:
+        if i > 1 and not V3:
             corps["previous_text"] = " ".join(tous[i - 2])
-        if i < len(tous):
+        if i < len(tous) and not V3:
             corps["next_text"] = " ".join(tous[i])
         rep = json.loads(appel("/text-to-speech/%s/with-timestamps?output_format=mp3_44100_128" % voix, cle, corps))
         mp3 = base64.b64decode(rep["audio_base64"])

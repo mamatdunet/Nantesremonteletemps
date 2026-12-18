@@ -96,7 +96,7 @@ L'IGN conserve 24 missions obliques sur Nantes, de 1919 à 1959. J'ai téléchar
 
 ### 9. La visite commentée
 
-Sept étapes racontent les comblements : la carte se déplace seule, les lieux dont on parle sont mis en lumière, l'image passe d'une date à l'autre et une photo oblique apparaît quand elle aide à comprendre. Le texte est dans `visite.js`, le déroulement dans `visite-moteur.js`, repris de La Ferrière. La voix off (2 min 23 s en sept pistes) est fabriquée avec ElevenLabs par `fabrication/voix.py`, qui relève aussi l'instant où commence chaque phrase : c'est ce qui cale les sous-titres, les zones et les fondus sur la voix. Je n'ai pas pu l'écouter ; la prononciation reste à juger à l'oreille.
+Sept étapes racontent les comblements : la carte se déplace seule, les lieux dont on parle sont mis en lumière, l'image passe d'une date à l'autre et une photo oblique apparaît quand elle aide à comprendre. Le texte est dans `visite.js`, le déroulement dans `visite-moteur.js`, repris de La Ferrière. La voix off (2 min 28 s en sept pistes, voix de Claire Estelle, modèle Eleven v3) est fabriquée avec ElevenLabs par `fabrication/voix.py`, qui relève aussi l'instant où commence chaque phrase : c'est ce qui cale les sous-titres, les zones et les fondus sur la voix. Je n'ai pas pu l'écouter ; la prononciation reste à juger à l'oreille.
 
 ## Ce qu'il faut savoir avant de s'y fier
 
