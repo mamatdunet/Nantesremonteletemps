@@ -94,9 +94,13 @@ Les trois mosaïques partagent une même grille en Lambert-93, ce qui permet de 
 
 L'IGN conserve 24 missions obliques sur Nantes, de 1919 à 1959. J'ai téléchargé les 74 vues qui touchent le centre, les ai regardées une à une et en ai gardé 25, posées sur la carte à l'emplacement que leur donne le catalogue. Cet emplacement est celui du sujet visé, à quelques centaines de mètres près, pas celui de l'avion. Les légendes décrivent ce que j'ai reconnu sur l'image ; elles sont volontairement courtes.
 
+### 9. La visite commentée
+
+Sept étapes racontent les comblements : la carte se déplace seule, les lieux dont on parle sont mis en lumière, l'image passe d'une date à l'autre et une photo oblique apparaît quand elle aide à comprendre. Le texte est dans `visite.js`, le déroulement dans `visite-moteur.js`, repris de La Ferrière. La voix off se fabrique avec `fabrication/voix.py` (ElevenLabs) ; tant que les fichiers `audio/visite-01.mp3` et suivants n'existent pas, la voix de synthèse du navigateur lit le texte, et sans elle la visite reste sous-titrée.
+
 ## Ce qu'il faut savoir avant de s'y fier
 
-- **La résolution n'est pas celle des scans pour 1947 et 1965.** Les mosaïques sont rendues à 10 cm par pixel, alors que les scans montrent 3 à 4 cm. À pleine résolution, les deux dates pèseraient plusieurs gigaoctets. Le rendu à 5 cm du centre est possible avec les mêmes programmes (paramètre `z` de `fabrication/build.py`).
+- **La résolution n'est pas tout à fait celle des scans pour 1947 et 1965.** Le centre (2,7 km sur 2,3, du quai de la Fosse à la gare) est rendu à 5 cm par pixel, le reste à 10 cm, alors que les scans montrent 3 à 4 cm. Là où le niveau à 5 cm manque, la visionneuse agrandit la tuile à 10 cm.
 - **35 clichés de 1947 manquent** : faute de points de calage suffisants, ils ont été écartés plutôt que posés au hasard. Ce sont les n° 7402 à 7404, 7418 à 7421, 7425, 7429 à 7442, 7900 à 7907, 7909 à 7911, 7913 et 7914.
 - **Les focales de 1923 et 1947 sont supposées.** La géométrie d'ensemble n'en souffre guère sur terrain plat, mais les hauts bâtiments et les coteaux peuvent être décalés de quelques mètres.
 - **La date de la mission CAF A106 n'est pas établie.** « Vers 1923 » repose sur son nom.

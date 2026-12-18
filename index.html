@@ -107,6 +107,52 @@ label.case input{margin:0;accent-color:var(--repere)}
   #cartouche{width:calc(100% - 24px);max-height:46%}
   #notice{bottom:12px;right:12px}
 }
+/* Visite commentée : texte de l'étape, phrase dite en surbrillance, lecteur et boutons ronds */
+#visiter{width:100%;margin:10px 0 0;padding:9px 10px;border:0;border-radius:2px;background:var(--oblique);color:#fff;font:600 14px/1.2 var(--texte);cursor:pointer;text-align:left}
+#visiter:hover{filter:brightness(1.1)}#visiter[hidden]{display:none}
+#cartouche.plie #visiter{display:none}
+#visite{position:absolute;z-index:1000;right:12px;bottom:58px;width:min(560px,calc(100% - 24px));box-sizing:border-box;background:var(--cartouche);border-left:5px solid var(--oblique);border-radius:2px;padding:11px 14px 12px 13px;box-shadow:0 2px 12px rgba(0,0,0,.5)}
+#visite[hidden],#visite [hidden]{display:none!important}
+#v-etape{margin:0 34px 2px 0;font:600 12px/1.4 var(--titre);letter-spacing:.08em;text-transform:uppercase;color:var(--oblique)}
+#visite h2{margin:0 34px 6px 0;font:600 21px/1.15 var(--titre);letter-spacing:.02em;text-transform:uppercase}
+#v-texte{margin:0;font-size:15px;line-height:1.45;color:var(--encre);min-height:4.3em}
+#v-texte span{opacity:.5;transition:opacity .3s}#v-texte span.ici{opacity:1}
+#lecteur{display:flex;align-items:center;gap:8px;margin-top:10px}
+#lecteur.charge #temps{font-style:italic}
+#curseur{flex:1;min-width:0;margin:0;accent-color:var(--oblique);cursor:pointer}
+#temps{flex:none;font-size:12px;font-variant-numeric:tabular-nums;opacity:.75}
+#visite .actions{display:flex;gap:6px;align-items:center;margin-top:10px}
+#visite button{border:1px solid var(--filet);border-radius:2px;background:transparent;color:var(--encre);font:500 13px/1 var(--texte);padding:7px 10px;cursor:pointer}
+#visite button:disabled{opacity:.35;cursor:default}
+#bascule{margin-right:auto;border-color:var(--oblique)!important}
+#jouer,#son,#vitesse,#prec,#suiv{flex:none;display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;padding:0!important;border-radius:50%!important;background:#fff!important;font-weight:600!important;transition:background .15s,transform .1s}
+#jouer svg,#son svg,#prec svg,#suiv svg{width:26px;height:26px;display:block}
+#jouer:active,#son:active,#vitesse:active,#prec:active,#suiv:active{transform:scale(.94)}
+#jouer,#suiv{background:var(--oblique)!important;border-color:var(--oblique)!important;color:#fff!important}
+#son[aria-pressed=true]{background:var(--encre)!important;border-color:var(--encre)!important;color:#fff!important}
+#vitesse{font-size:13px!important;font-variant-numeric:tabular-nums}
+#v-fermer-visite{position:absolute;top:8px;right:8px;width:28px;height:28px;padding:0!important;font-size:18px!important}
+#epoque{position:absolute;z-index:900;top:14px;left:50%;transform:translateX(-50%);padding:5px 16px;border-radius:2px;background:rgba(243,241,234,.94);color:var(--encre);font:600 22px/1.2 var(--titre);letter-spacing:.08em;text-transform:uppercase;box-shadow:0 1px 8px rgba(0,0,0,.5);pointer-events:none}
+#epoque.auj{background:var(--oblique);color:#fff}#epoque[hidden]{display:none}
+#figure{position:absolute;z-index:950;top:76px;left:12px;width:min(44vw,600px);margin:0;padding:6px 6px 4px;background:#14161a;box-shadow:0 2px 18px rgba(0,0,0,.7);opacity:0;visibility:hidden;transition:opacity .8s,visibility .8s}
+#figure.vu{opacity:1;visibility:visible}
+#figure img{display:block;width:100%;height:auto}
+#figure figcaption{font-size:12px;padding:4px 2px 2px}#figure a{color:#cfe2f0}
+.etiq{overflow:visible}
+.etiq span{position:absolute;left:0;bottom:8px;transform:translateX(-50%);white-space:nowrap;padding:2px 9px;border-radius:2px;background:#fff;color:#14161a;font:600 14px/1.5 var(--titre);letter-spacing:.05em;text-transform:uppercase;box-shadow:0 1px 6px rgba(0,0,0,.6)}
+.leaflet-projo-pane{opacity:0;transition:opacity .7s}
+body.docu #rideau{display:none}
+@media (max-width:640px){
+  /* téléphone : panneau au plus court ; la phrase dite s'affiche au-dessus, comme un sous-titre de film */
+  #visite{bottom:6px;right:6px;width:calc(100% - 12px);padding:6px 9px 8px}
+  #v-etape{font-size:10px;margin:0 28px 0 0}#visite h2{font-size:15px;margin:0 28px 3px 0}
+  #v-texte{position:absolute;left:0;right:0;bottom:100%;margin:0 0 9px;padding:0 4px;min-height:0;text-align:center;font-size:15px;line-height:1.55;font-weight:500;color:#fff;pointer-events:none}
+  #v-texte span{display:none;opacity:1}
+  #v-texte span.ici{display:inline;background:rgba(10,12,15,.78);padding:2px 7px;border-radius:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+  #lecteur{margin-top:5px;gap:6px}#jouer,#son,#vitesse,#prec,#suiv{width:44px;height:44px}#temps{font-size:11px}
+  #visite .actions{margin-top:5px;gap:4px}#visite button{font-size:12px;padding:6px 7px}
+  #epoque{font-size:17px;top:8px}#figure{top:74px;left:6px;width:calc(100% - 12px)}
+}
 </style>
 </head>
 <body>
@@ -137,6 +183,7 @@ label.case input{margin:0;accent-color:var(--repere)}
     <span>Lambert-93</span><span id="xy">survolez la carte</span>
     <span>WGS 84</span><span id="ll">–</span>
   </div>
+  <button id="visiter" type="button" hidden>▶ Visite commentée</button>
   <div class="bloc">
     <label class="case"><input type="checkbox" id="montrer" checked> Repères et photos obliques</label>
   </div>
@@ -150,6 +197,22 @@ label.case input{margin:0;accent-color:var(--repere)}
   <span class="poignee" aria-hidden="true"></span>
   <span class="etq avant" id="etq1"></span><span class="etq apres" id="etq2"></span>
 </div>
+<div id="epoque" hidden></div>
+<figure id="figure"><img alt=""><figcaption><a target="_blank" rel="noopener"></a></figcaption></figure>
+<aside id="visite" aria-live="polite" hidden>
+  <button id="v-fermer-visite" type="button" title="Quitter la visite" aria-label="Quitter la visite">×</button>
+  <p id="v-etape"></p>
+  <h2 id="v-titre"></h2>
+  <p id="v-texte"></p>
+  <div id="lecteur"><button id="jouer" type="button" title="Lecture" aria-label="Lecture"></button><input id="curseur" type="range" min="0" max="1000" value="0" aria-label="Position dans l'étape"><span id="temps">0:00</span></div>
+  <div class="actions">
+    <button id="bascule" type="button" hidden></button>
+    <button id="son" type="button" aria-pressed="false"></button>
+    <button id="vitesse" type="button" title="Vitesse de la voix" aria-label="Vitesse de la voix">1×</button>
+    <button id="prec" type="button" title="Étape précédente" aria-label="Étape précédente"></button>
+    <button id="suiv" type="button" title="Étape suivante" aria-label="Étape suivante"></button>
+  </div>
+</aside>
 <aside id="notice" aria-live="polite" hidden>
   <button class="fermer" id="fermer" type="button" title="Fermer" aria-label="Fermer la notice">×</button>
   <h2 id="n-titre"></h2>
@@ -166,6 +229,8 @@ label.case input{margin:0;accent-color:var(--repere)}
 <script src="tiles1947.js"></script>
 <script src="tiles1965.js"></script>
 <script src="lieux.js"></script>
+<script src="visite.js"></script>
+<script src="audio/reperes.js"></script>
 <script>
 (function(){
   // Grille commune aux trois dates : Lambert-93, niveau 8 = 5 cm par pixel, tuiles de 2048 px
@@ -174,8 +239,8 @@ label.case input{margin:0;accent-color:var(--repere)}
   function nat(idx){var n=0;Object.keys(idx||{}).forEach(function(k){var z=parseInt(k,10);if(z>n)n=z;});return n;}
   var ANS={
     '1923':{idx:window.TILES1923,dir:'tiles1923/',nom:'1923',chapo:"La Loire coule encore au pied du château et l'Erdre traverse la ville à ciel ouvert. 93 clichés pris vers 1923 par la Compagnie aérienne française, avant les comblements de 1926 à 1946.",mission:"CAF A106, vers 1923, 1/10 000",res:"40 cm par pixel"},
-    '1947':{idx:window.TILES1947,dir:'tiles1947/',nom:'1947',chapo:"Septembre 1947 : les bras de la Loire viennent d'être comblés et la ville panse les bombardements de 1943. Une couverture au 1/1500, par zones, où l'on distingue les wagons et les rangs des jardins.",mission:"IGN CDP 2768, sept.-oct. 1947, 1/1500",res:"10 cm par pixel"},
-    '1965':{idx:window.TILES1965,dir:'tiles1965/',nom:'1965',chapo:"Le 8 août 1965, un avion photographie le centre de Nantes à 300 mètres du sol : 209 clichés au 1/2000. On compte les voitures et les tuiles des toits.",mission:"IGN CDP 9403, 8 août 1965, 1/2000",res:"10 cm par pixel"}
+    '1947':{idx:window.TILES1947,dir:'tiles1947/',nom:'1947',chapo:"Septembre 1947 : les bras de la Loire viennent d'être comblés et la ville panse les bombardements de 1943. Une couverture au 1/1500, par zones, où l'on distingue les wagons et les rangs des jardins.",mission:"IGN CDP 2768, sept.-oct. 1947, 1/1500",res:"5 cm par pixel au centre, 10 cm autour"},
+    '1965':{idx:window.TILES1965,dir:'tiles1965/',nom:'1965',chapo:"Le 8 août 1965, un avion photographie le centre de Nantes à 300 mètres du sol : 209 clichés au 1/2000. On compte les voitures et les tuiles des toits.",mission:"IGN CDP 9403, 8 août 1965, 1/2000",res:"5 cm par pixel au centre, 10 cm autour"}
   };
   var ORDRE=['1923','1947','1965'].filter(function(a){return ANS[a].idx;});
   var FONDS=[
@@ -192,7 +257,11 @@ label.case input{margin:0;accent-color:var(--repere)}
     getTileUrl:function(c){var key=c.z+'/'+c.x+'/'+c.y,t=this.options.idx[key];if(t===undefined)return '';return this.options.dir+key+(t?'.webp':'.jpg');},
     createTile:function(c,done){var key=c.z+'/'+c.x+'/'+c.y;
       if(this.options.idx[key]!==undefined) return L.TileLayer.prototype.createTile.call(this,c,done);
-      var d=document.createElement('div');setTimeout(function(){done(null,d)},0);return d;}
+      var d=document.createElement('div'),z=c.z,x=c.x,y=c.y,n=1,ox=0,oy=0,idx=this.options.idx,t;
+      while(z>0){ox+=(x%2)*n;oy+=(y%2)*n;n*=2;x>>=1;y>>=1;z--;t=idx[z+'/'+x+'/'+y];
+        if(t!==undefined){d.style.cssText='background:url('+this.options.dir+z+'/'+x+'/'+y+(t?'.webp':'.jpg')+') no-repeat;background-size:'+(n*100)+'% '+(n*100)+'%;background-position:'+(n>1?ox/(n-1)*100:0)+'% '+(n>1?oy/(n-1)*100:0)+'%';break;}
+        if(n>=4)break;}
+      setTimeout(function(){done(null,d)},0);return d;}
   });
   map.createPane('dessous').style.zIndex=240;
   map.createPane('photo').style.zIndex=250;
@@ -240,6 +309,7 @@ label.case input{margin:0;accent-color:var(--repere)}
     volet.style.opacity=(fond&&mode==='fondu')?el('opacite').value/100:1;
     decoupe();
     var c=map.getCenter(),h='#'+an+(vfond?'/'+encodeURIComponent(nomFond(vfond)):'')+'@'+Math.round(c.lng)+','+Math.round(c.lat)+','+map.getZoom();
+    if(window.CARTE&&CARTE.visite)h='#visite';
     try{history.replaceState(null,'',h);}catch(e){}
   }
   function choisirAn(a){
@@ -310,10 +380,17 @@ label.case input{margin:0;accent-color:var(--repere)}
   var depart=(mh&&ANS[mh[1]])?mh[1]:(ANS['1923']?'1923':ORDRE[0]);
   if(mh&&mh[3])map.setView([+mh[4],+mh[3]],+mh[5]);else map.setView(ll(-1.5545,47.2140),4.5);
   choisirAn(depart);
+  window.CARTE={map:map,el:el,volet:volet,emprise:emprise,nomFond:nomFond,visite:false,
+    regler:function(a,f,m){mode=m;if(a!==an)choisirAn(a);choisirFond(f);maj();},
+    etat:function(){return {an:an,fond:vfond,mode:mode,op:el('opacite').value,plie:carton.classList.contains('plie'),rep:el('montrer').checked};},
+    plier:function(){bouton.click();},
+    reperes:function(oui){if(oui)reperes.addTo(map);else map.removeLayer(reperes);}};
+  window.CARTE.depart=location.hash==='#visite';
   var f0=FONDS[0].v;
   if(mh&&mh[2]!==undefined){f0='';ORDRE.concat(FONDS.map(function(q){return q.v;})).forEach(function(v){if(nomFond(v)===mh[2])f0=v;});}
   if(f0!==depart)choisirFond(f0);
 })();
 </script>
+<script src="visite-moteur.js"></script>
 </body>
 </html>

@@ -5,14 +5,15 @@ Trois orthomosaïques navigables de Nantes, assemblées à partir de photographi
 L'idée et le choix des missions viennent de Matthieu (mamatdunet). La réalisation est l'œuvre de Claude, l'assistant d'Anthropic. La démarche, y compris ce qui n'a pas marché et ce qui reste fragile, est racontée dans **[DEMARCHE.md](DEMARCHE.md)**.
 
 - **Source** : IGN, [Remonter le temps](https://remonterletemps.ign.fr/), missions 1223-0801, 1223-0881 et 93PHQ3331.
-- **Résolution** : 40 cm par pixel pour 1923 (celle des scans), 10 cm pour 1947 et 1965 (les scans en montrent 3 à 4).
+- **Résolution** : 40 cm par pixel pour 1923 (celle des scans) ; pour 1947 et 1965, 5 cm sur le centre (2,7 km sur 2,3) et 10 cm autour, les scans en montrant 3 à 4.
 - **Projection** : Lambert-93. Les trois dates se superposent à deux ou trois mètres près.
 
 ## Contenu
 
 - `index.html` : la visionneuse (Leaflet), servie telle quelle comme site statique.
+- `visite.js` : les étapes de la visite commentée ; `visite-moteur.js` : son déroulement (lecture automatique, sous-titres, lieux mis en lumière, photos obliques). `audio/` : la voix off, à fabriquer avec `fabrication/voix.py` (ElevenLabs) ; sans elle, la voix de synthèse du navigateur prend le relais.
 - `lieux.js` : les repères (`LIEUX`) et les photos obliques (`OBLIQUES`) ; `obliques/` : les images.
-- `tiles1923/`, `tiles1947/`, `tiles1965/` et leurs index `.js` : pyramides de tuiles de 2 048 px sur une grille commune (niveau 8 = 5 cm par pixel).
+- `tiles1923/`, `tiles1947/`, `tiles1965/` et leurs index `.js` : pyramides de tuiles de 2 048 px sur une grille commune (niveau 8 = 5 cm par pixel, présent sur le centre seulement).
 - `demarche.html`, `sources.html` : fabriquées à partir de `DEMARCHE.md` et `SOURCES.md` par `fabrication/pages.py` (`pip install markdown`).
 - `fabrication/` : les programmes.
 

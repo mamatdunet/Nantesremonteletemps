@@ -9,7 +9,7 @@ CONF={'1923':dict(z=5,marg=60,band=10.,q=86,dodge=1.0,clip=(0.5,2.0)),
       '1947':dict(z=7,marg=160,margl=720,band=90.,q=86,dodge=0.5,clip=(0.75,1.35)),
       '1965':dict(z=7,marg=260,band=70.,q=86,dodge=0.5,clip=(0.75,1.35))}
 key=sys.argv[1]; OUT=sys.argv[2]; m=M(key); C=CONF[key]; Fn=pickle.load(open(m.dir+'/final.pkl','rb'))
-ZL=C['z']; RES=R0*2**(NZ-ZL); NAMES=Fn['names']; CAMS=Fn['cams']
+ZL=int(os.environ.get('Z',C['z'])); C['q']=int(os.environ.get('Q',C['q'])); RES=R0*2**(NZ-ZL); NAMES=Fn['names']; CAMS=Fn['cams']
 FOOT={n:ortho.footprint(m,n,CAMS[n]) for n in NAMES}
 def field(GX,GY):
     fx=((GX-Fn['fx0'])/Fn['cell']-0.5).astype(np.float32); fy=((Fn['fy1']-GY)/Fn['cell']-0.5).astype(np.float32)
@@ -77,7 +77,7 @@ if __name__=='__main__':
             if t is not None: IDX[f'{ZL}/{x}/{y}']=t; nb+=1
             if nb and nb%50==0: print('tuiles',nb,round(time.time()-t0),'s',flush=True)
     print('rendu',nb,'tuiles',round(time.time()-t0),'s',flush=True)
-    if len(sys.argv)>3: sys.exit()
+    if len(sys.argv)>3: json.dump(IDX,open(f'{OUT}.z{ZL}.json','w')); sys.exit()   # rendu partiel (centre a 5 cm) : pas de pyramide
     for z in range(ZL-1,-1,-1):
         kids=[tuple(map(int,k.split('/')[1:])) for k in IDX if k.startswith(f'{z+1}/')]
         for px,py in sorted({(x//2,y//2) for x,y in kids}):
