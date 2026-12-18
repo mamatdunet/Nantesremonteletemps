@@ -3,7 +3,7 @@
 // ou un fond IGN ; absent = pas de comparaison), une vue de départ (x, y, z en Lambert-93) et une suite de phrases (seq).
 // Chaque phrase porte son texte (s ; v = le même en toutes lettres pour la voix) et, au besoin :
 //   im   : 0 l'image ancienne, 1 l'image de comparaison (valable jusqu'au prochain im) ; bat : nombre de battements avant/après ;
-//   zone : lieux mis en lumière (c = ellipse x, y, rx, ry, angle ; l = ligne de points ; n = nom affiché) ;
+//   zone : lieux mis en lumière (p = contour du lieu, en Lambert-93 ; n = nom affiché ; e = place de l'étiquette, sinon le sommet le plus au nord) ;
 //   vue  : x, y, z, la caméra s'y rend pendant la phrase ; fig : une photo oblique montrée le temps de la phrase (src, leg, u).
 // La voix vient de audio/visite-01.mp3 … et les débuts de phrase de audio/reperes.js (fabrication/voix.py) ; sans ces fichiers,
 // la synthèse vocale du navigateur prend le relais, ou à défaut l'étape dure le temps de la lecture.
@@ -38,31 +38,33 @@
     var n=2*q[k].bat-1,ph=Math.floor((tv-deb[k])/BAT),fin=q[k].im;
     return {im:ph>=n?fin:(ph%2===0?fin:1-fin),bat:true};
   }
-  function ellipse(c){var p=[],k,a,r=(c[4]||0)*Math.PI/180,ry=c[3]||c[2],u,v;
-    for(k=0;k<48;k++){a=k/24*Math.PI;u=c[2]*Math.cos(a);v=ry*Math.sin(a);p.push([c[1]+u*Math.sin(r)+v*Math.cos(r),c[0]+u*Math.cos(r)-v*Math.sin(r)]);}return p;}
-  function eclairer(zs){ // la carte s'assombrit autour des ellipses, les lignes sont surlignées
+  function eclairer(zs){ // chaque lieu est entouré d'un contour tracé sur sa forme réelle ; il se montre franchement, puis s'allège pour laisser voir l'image
     var pane=map.getPane('projo');
     if(!zs||!zs.length){zvu=0;pane.style.opacity=0;return;}
     var cle=JSON.stringify(zs);zvu=1;pane.style.opacity=vol?0:1;if(cle===zcle)return;
     zcle=cle;projo.clearLayers();
-    var trous=zs.filter(function(z){return z.c;}).map(function(z){return ellipse(z.c);});
-    if(trous.length){var b=C.emprise.pad(4);
-      L.polygon([[b.getSouthWest(),b.getNorthWest(),b.getNorthEast(),b.getSouthEast()]].concat(trous),{pane:'projo',renderer:rprojo,interactive:false,stroke:false,fillColor:'#000',fillOpacity:.5}).addTo(projo);
-      trous.forEach(function(t){L.polygon(t,{pane:'projo',renderer:rprojo,interactive:false,fill:false,color:'#fff',weight:2,opacity:.95}).addTo(projo);});}
-    zs.forEach(function(z){var pos=null;
-      if(z.l){var pts=z.l.map(function(p){return [p[1],p[0]];});
-        L.polyline(pts,{pane:'projo',renderer:rprojo,interactive:false,color:'#fff',weight:12,opacity:.45,lineJoin:'round'}).addTo(projo);
-        L.polyline(pts,{pane:'projo',renderer:rprojo,interactive:false,color:'#ffd23f',weight:4,opacity:1,lineJoin:'round'}).addTo(projo);pos=pts[Math.floor(pts.length/2)];}
-      if(z.c)pos=[z.c[1]+(z.c[3]||z.c[2])*1.05,z.c[0]];
-      if(z.n&&pos){var m=L.marker(pos,{pane:'projo',interactive:false,keyboard:false,icon:L.divIcon({className:'etiq',html:'<span></span>',iconSize:[0,0]})}).addTo(projo);
+    zs.forEach(function(z){var haut=z.p[0];z.p.forEach(function(p){if(p[1]>haut[1])haut=p;});if(z.e)haut=z.e;
+      L.polygon(z.p.map(function(p){return [p[1],p[0]];}),{pane:'projo',renderer:rprojo,interactive:false,color:'#ffd23f',weight:3,lineJoin:'round',fillColor:'#ffd23f',fillOpacity:.14,className:'contour'}).addTo(projo);
+      if(z.n){var m=L.marker([haut[1],haut[0]],{pane:'projo',interactive:false,keyboard:false,icon:L.divIcon({className:'etiq',html:'<span></span>',iconSize:[0,0]})}).addTo(projo);
         m.getElement().firstChild.textContent=z.n;}
     });
   }
   function etroit(){return map.getSize().x<700;}
-  function cadre(v){ // petit écran : on recule d'un cran et on remonte le sujet au-dessus du panneau
-    if(!etroit()){var q=map.project([v[1],v[0]],v[2]);q.y+=el('visite').offsetHeight*.42;var d=map.unproject(q,v[2]);return [d.lng,d.lat,v[2]];} // grand écran : le sujet reste au-dessus du panneau
-    var z=v[2]-1,p=map.project([v[1],v[0]],z);p.y+=(el('visite').offsetHeight-40)/2;var c=map.unproject(p,z);return [c.lng,c.lat,z];}
-  function camera(v,dur,vite){v=cadre(v);
+  // place libre pour le sujet : sous l'étiquette d'époque, au-dessus du sous-titre et du panneau
+  function libre(){var s=map.getSize(),h=etroit()?134:64,b=el('visite').offsetHeight+(etroit()?96:84);return {h:h,b:b,w:s.x-(etroit()?20:60),ht:Math.max(140,s.y-h-b)};}
+  function bornes(zs){var b=L.latLngBounds([]);zs.forEach(function(z){z.p.forEach(function(p){b.extend([p[1],p[0]]);});});return b;}
+  function dedans(zs){var f=libre(),s=map.getSize(),b=bornes(zs),p=map.latLngToContainerPoint(b.getNorthWest()),q=map.latLngToContainerPoint(b.getSouthEast());
+    return p.x>=(s.x-f.w)/2&&q.x<=(s.x+f.w)/2&&p.y>=f.h+34&&q.y<=s.y-f.b;}
+  function cadre(v,zs){ // le sujet reste au-dessus du panneau ; un lieu entouré doit tenir en entier dans la place libre : on recule et on recentre s'il le faut
+    var f=libre(),z=v[2]-(etroit()&&!zs?1:0),c=L.latLng(v[1],v[0]);
+    if(zs&&zs.length){var b=bornes(zs),p0=map.project(b.getSouthWest(),0),p1=map.project(b.getNorthEast(),0),
+        zf=Math.floor(2*Math.log(Math.min(f.w/Math.abs(p1.x-p0.x),(f.ht-40)/Math.abs(p1.y-p0.y)))/Math.LN2)/2;
+      if(zf<z)z=zf;
+      var pc=map.project(c,z),q0=map.project(b.getSouthWest(),z),q1=map.project(b.getNorthEast(),z);
+      if(Math.min(q0.x,q1.x)<pc.x-f.w/2||Math.max(q0.x,q1.x)>pc.x+f.w/2||Math.min(q0.y,q1.y)<pc.y-f.ht/2+40||Math.max(q0.y,q1.y)>pc.y+f.ht/2){
+        var m=map.project(b.getCenter(),z);m.y-=20;c=map.unproject(m,z);}}
+    var p=map.project(c,z);p.y+=(f.b-f.h)/2;var d=map.unproject(p,z);return [d.lng,d.lat,z];}
+  function camera(v,dur,vite,zs){v=cadre(v,zs);
     if(calme){map.setView([v[1],v[0]],v[2],{animate:false});return;}
     if(Math.abs(map.getZoom()-v[2])>.05){
       vol=true;map.getPane('projo').style.opacity=0;
@@ -71,8 +73,8 @@
     else if(vite)map.panTo([v[1],v[0]],{animate:true,duration:Math.max(.8,Math.min(dur*.35,1.6))});
     else map.panTo([v[1],v[0]],{animate:true,duration:Math.max(1,dur),easeLinearity:1});
   }
-  function centreZone(zs){var z=(zs||[])[0];if(!z)return null;if(z.c)return [z.c[0],z.c[1]];var a=z.l[0],b=z.l[z.l.length-1];return [(a[0]+b[0])/2,(a[1]+b[1])/2];}
-  function soustitre(){ // avec la voix, la phrase dite ressort ; sur téléphone, elle seule s'affiche
+  function centreZone(zs){var z=(zs||[])[0];if(!z)return null;var x=0,y=0;z.p.forEach(function(p){x+=p[0];y+=p[1];});return [x/z.p.length,y/z.p.length];}
+  function soustitre(){ // la phrase dite s'affiche seule, en sous-titre, au-dessus du panneau
     var q=VISITE[etape].seq,n=el('v-texte'),ici=Math.max(0,seg);
     if(n.dataset.e!==String(etape)){n.dataset.e=etape;n.textContent='';q.forEach(function(s){var sp=document.createElement('span');sp.textContent=s.s+' ';n.appendChild(sp);});}
     Array.prototype.forEach.call(n.children,function(sp,k){sp.classList.toggle('ici',k===ici);});
@@ -80,8 +82,8 @@
     if(f){var im=fg.querySelector('img'),a=fg.querySelector('a');if(im.getAttribute('src')!==f.src)im.src=f.src;im.alt=f.leg;a.textContent=f.leg;a.href=f.u;}
   }
   function entrer(j){var s=VISITE[etape].seq[j];seg=j;manuel=false;soustitre();
-    var du=((j+1<deb.length?deb[j+1]:D)-Math.min(T,D))/vit,cz=etroit()&&centreZone(s.zone);
-    if(s.vue)camera(s.vue,du,!!s.zone);else if(cz)camera([cz[0],cz[1],map.getZoom()+(etroit()?1:0)],du,true);
+    var du=((j+1<deb.length?deb[j+1]:D)-Math.min(T,D))/vit,cz;
+    if(s.vue)camera(s.vue,du,!!s.zone,s.zone);else if(s.zone&&!dedans(s.zone)){cz=centreZone(s.zone);camera([cz[0],cz[1],map.getZoom()],du,true,s.zone);}
     eclairer(s.zone);}
   function taire(){if(audio){audio.onerror=null;audio.pause();}dit=null;if(synth)synth.cancel();}
   function parler(i,j0){ // un fichier son s'il existe, sinon la voix du navigateur à partir de la phrase j0, sinon rien

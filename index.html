@@ -141,17 +141,32 @@ label.case input{margin:0;accent-color:var(--repere)}
 .etiq{overflow:visible}
 .etiq span{position:absolute;left:0;bottom:8px;transform:translateX(-50%);white-space:nowrap;padding:2px 9px;border-radius:2px;background:#fff;color:#14161a;font:600 14px/1.5 var(--titre);letter-spacing:.05em;text-transform:uppercase;box-shadow:0 1px 6px rgba(0,0,0,.6)}
 .leaflet-projo-pane{opacity:0;transition:opacity .7s}
+.leaflet-projo-pane svg{filter:drop-shadow(0 0 2px rgba(0,0,0,.85))}
+/* un contour se montre franchement, puis s'allège pour laisser voir l'image */
+.contour{animation:alleger .7s 1.8s forwards}
+@keyframes alleger{to{stroke-width:1.6;fill-opacity:0}}
 body.docu #rideau{display:none}
+/* Le panneau de la visite reste au plus court, au bas de l'écran ; la phrase dite s'affiche au-dessus, comme un sous-titre de film */
+#visite{left:50%;right:auto;bottom:14px;transform:translateX(-50%);width:min(520px,calc(100% - 24px));padding:7px 12px 9px;border-left:0;border-top:3px solid var(--oblique)}
+#v-etape{font-size:11px;margin:0 30px 0 0}#visite h2{font-size:17px;margin:0 30px 3px 0}
+#v-texte{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);width:min(880px,calc(100vw - 24px));margin:0 0 12px;padding:0 4px;box-sizing:border-box;min-height:0;text-align:center;font-size:21px;line-height:1.6;font-weight:500;color:#fff;pointer-events:none}
+#v-texte span{display:none;opacity:1}
+#v-texte span.ici{display:inline;background:rgba(10,12,15,.8);padding:3px 10px;border-radius:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+#lecteur{margin-top:5px;gap:8px}#jouer,#son,#vitesse,#prec,#suiv{width:42px;height:42px}
+#visite .actions{margin-top:5px}
+#v-fermer-visite{top:5px;right:6px;width:26px;height:26px}
+@media (min-width:641px){
+  /* grand écran : titre sur une ligne, lecteur et boutons sur la suivante */
+  #visite{display:grid;grid-template-columns:1fr auto;column-gap:10px;align-items:center;width:min(700px,calc(100% - 24px))}
+  #v-etape{grid-column:1;grid-row:1;margin:0;display:inline}#visite h2{grid-column:1/-1;grid-row:1;margin:0 30px 0 0;padding-left:8.2em;font-size:16px}
+  #lecteur,#visite .actions{margin-top:6px}#bascule{margin-right:0}
+}
 @media (max-width:640px){
-  /* téléphone : panneau au plus court ; la phrase dite s'affiche au-dessus, comme un sous-titre de film */
-  #visite{bottom:6px;right:6px;width:calc(100% - 12px);padding:6px 9px 8px}
-  #v-etape{font-size:10px;margin:0 28px 0 0}#visite h2{font-size:15px;margin:0 28px 3px 0}
-  #v-texte{position:absolute;left:0;right:0;bottom:100%;margin:0 0 9px;padding:0 4px;min-height:0;text-align:center;font-size:15px;line-height:1.55;font-weight:500;color:#fff;pointer-events:none}
-  #v-texte span{display:none;opacity:1}
-  #v-texte span.ici{display:inline;background:rgba(10,12,15,.78);padding:2px 7px;border-radius:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-  #lecteur{margin-top:5px;gap:6px}#jouer,#son,#vitesse,#prec,#suiv{width:44px;height:44px}#temps{font-size:11px}
-  #visite .actions{margin-top:5px;gap:4px}#visite button{font-size:12px;padding:6px 7px}
-  #epoque{font-size:17px;top:8px}#figure{top:74px;left:6px;width:calc(100% - 12px)}
+  #visite{bottom:6px;width:calc(100% - 12px);padding:6px 9px 8px}
+  #v-etape{font-size:10px}#visite h2{font-size:15px}
+  #v-texte{font-size:15px;line-height:1.55;margin-bottom:9px}#v-texte span.ici{padding:2px 7px}
+  #lecteur{gap:6px}#temps{font-size:11px}#visite .actions{gap:4px}#visite button{font-size:12px;padding:6px 7px}
+  #epoque{font-size:17px;top:98px}#figure{top:134px;left:6px;width:calc(100% - 12px)}
 }
 </style>
 </head>
