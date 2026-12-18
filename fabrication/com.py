@@ -2,7 +2,7 @@
 import os,sys,json,pickle,numpy as np,cv2
 W='/tmp/claude-0/s/012472654314/scratchpad/w'
 MIS={ # dossier WFS, facteur de reduction, focale (mm), pas du scan (mm), rayon de voisinage (m)
- '1923':dict(ds='1223-0801',sf=2,fmm=260.0,pix=0.0355,nb=2600.),
+ '1923':dict(ds='1223-0801',sf=2,fmm=200.0,pix=0.0355,nb=2600.),
  '1947':dict(ds='1223-0881',sf=4,fmm=300.0,pix=0.02117,nb=420.),
  '1965':dict(ds='93PHQ3331',sf=4,fmm=152.0,pix=0.02117,nb=620.),
 }

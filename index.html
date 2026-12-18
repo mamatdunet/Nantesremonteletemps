@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nantes remonte le temps : 1923, 1947, 1965</title>
+<meta name="description" content="Trois orthomosaïques de Nantes assemblées à partir des photographies aériennes de l'IGN : 1923, avant les comblements de la Loire et de l'Erdre ; 1947, la reconstruction ; 1965, la ville au 1/2000.">
+<style>
+/* La carte occupe tout l'écran ; un cartouche façon marge de cliché IGN en haut à gauche. */
+:root{
+  --fond:#14161a; --cartouche:#f3f1ea; --encre:#1d2126; --encre-douce:#5a6068;
+  --filet:#c9c5b8; --repere:#1f5f8b; --oblique:#b3371f;
+  --titre:"Barlow Condensed","Arial Narrow",sans-serif; --texte:"Barlow","Helvetica Neue",Arial,sans-serif;
+  color-scheme:dark;
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+html,body{height:100%;margin:0;background:var(--fond);color:var(--encre);font-family:var(--texte)}
+#carte{position:absolute;inset:0;background:var(--fond);outline:none}
+/* Leaflet : règles indispensables */
+.leaflet-pane,.leaflet-tile,.leaflet-marker-icon,.leaflet-marker-shadow,.leaflet-tile-container,.leaflet-pane>svg,.leaflet-pane>canvas,.leaflet-zoom-box,.leaflet-image-layer,.leaflet-layer{position:absolute;left:0;top:0}
+.leaflet-container{overflow:hidden;-webkit-tap-highlight-color:transparent;touch-action:none;font-family:var(--texte)}
+.leaflet-tile,.leaflet-marker-icon,.leaflet-marker-shadow{-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+.leaflet-tile{visibility:hidden;max-width:none!important;max-height:none!important;width:auto;padding:0}
+.leaflet-tile-loaded{visibility:inherit}
+.leaflet-zoom-animated{transform-origin:0 0}
+.leaflet-zoom-anim .leaflet-zoom-animated{transition:transform .25s cubic-bezier(0,0,.25,1)}
+.leaflet-zoom-anim .leaflet-tile,.leaflet-pan-anim .leaflet-tile{transition:none}
+.leaflet-zoom-anim .leaflet-zoom-hide{visibility:hidden}
+.leaflet-pane{z-index:400}.leaflet-tile-pane{z-index:200}.leaflet-overlay-pane{z-index:400}.leaflet-marker-pane{z-index:600}
+.leaflet-control{position:relative;z-index:800;pointer-events:auto;float:left;clear:both}
+.leaflet-top,.leaflet-bottom{position:absolute;z-index:1000;pointer-events:none}
+.leaflet-top{top:0}.leaflet-right{right:0}.leaflet-bottom{bottom:0}.leaflet-left{left:0}
+.leaflet-right .leaflet-control{float:right;margin-right:12px}
+.leaflet-left .leaflet-control{margin-left:12px}
+.leaflet-bottom .leaflet-control{margin-bottom:12px}
+.leaflet-top .leaflet-control{margin-top:12px}
+.leaflet-grab{cursor:grab}.leaflet-dragging .leaflet-grab{cursor:grabbing}
+.leaflet-bar{border-radius:3px;overflow:hidden;box-shadow:0 1px 6px rgba(0,0,0,.45)}
+.leaflet-bar a{display:block;width:34px;height:34px;text-align:center;text-decoration:none;font:600 22px/32px var(--texte);background:var(--cartouche);color:var(--encre);border-bottom:1px solid var(--filet)}
+.leaflet-bar a:last-child{border-bottom:none}
+.leaflet-bar a:hover,.leaflet-bar a:focus-visible{background:#fff;outline:2px solid var(--repere);outline-offset:-2px}
+.leaflet-bar a.leaflet-disabled{color:#a9a69c;cursor:default}
+.leaflet-control-scale-line{background:rgba(243,241,234,.88);color:var(--encre);border:1.5px solid var(--encre);border-top:none;padding:1px 6px 2px;font:500 12px var(--texte);font-variant-numeric:tabular-nums;white-space:nowrap;box-sizing:border-box}
+/* Cartouche */
+#cartouche{position:absolute;z-index:1000;top:12px;left:12px;width:min(340px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;box-sizing:border-box;background:var(--cartouche);border-left:5px solid var(--repere);border-radius:2px;padding:12px 14px 12px 13px;box-shadow:0 2px 12px rgba(0,0,0,.5)}
+#cartouche h1{margin:0;padding-right:34px;font:600 25px/1.05 var(--titre);letter-spacing:.02em;text-transform:uppercase;text-wrap:balance}
+#cartouche p{margin:5px 0 0;font-size:13px;line-height:1.4;color:var(--encre-douce)}
+#marge{margin-top:9px;padding-top:8px;border-top:1px solid var(--filet);font:500 12px/1.5 var(--texte);font-variant-numeric:tabular-nums;color:var(--encre);display:grid;grid-template-columns:auto 1fr;gap:0 10px}
+#marge span:nth-child(odd){color:var(--encre-douce)}
+.bloc{margin-top:9px;padding-top:9px;border-top:1px solid var(--filet);font-size:13px}
+.bloc .lbl,.bloc label{display:block;color:var(--encre-douce);margin-bottom:3px}
+.seg{display:flex;margin-bottom:8px}
+.seg button{flex:1;padding:6px 4px;border:1px solid var(--filet);margin-left:-1px;background:#fff;color:var(--encre);font:500 12.5px/1.2 var(--texte);cursor:pointer}
+.seg button:first-child{margin-left:0;border-radius:2px 0 0 2px}.seg button:last-child{border-radius:0 2px 2px 0}
+.seg button[aria-pressed=true]{background:var(--repere);border-color:var(--repere);color:#fff;position:relative}
+#annees button{font:600 17px/1.1 var(--titre);letter-spacing:.03em;padding:7px 4px}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--repere);outline-offset:1px}
+.bloc select,.bloc input[type=range]{width:100%;box-sizing:border-box;font:inherit}
+.bloc select{padding:5px 6px;background:#fff;color:var(--encre);border:1px solid var(--filet);border-radius:2px;margin-bottom:8px}
+.bloc input[type=range]{accent-color:var(--repere);margin:0}
+.bloc [hidden]{display:none}
+label.case{display:flex!important;gap:7px;align-items:center;color:var(--encre)!important;cursor:pointer;margin:0}
+label.case input{margin:0;accent-color:var(--repere)}
+#plier{position:absolute;top:8px;right:8px;width:26px;height:26px;border:1px solid var(--filet);border-radius:2px;background:transparent;color:var(--encre);font:600 16px/1 var(--texte);cursor:pointer}
+#plier:hover{background:#fff}
+#cartouche.plie p,#cartouche.plie #marge,#cartouche.plie .bloc{display:none!important}
+#lieux summary{cursor:pointer;font-weight:600;color:var(--encre)}
+#liste{list-style:none;margin:4px 0 0;padding:0;max-height:min(30vh,250px);overflow:auto;counter-reset:lieu}
+#liste li{counter-increment:lieu}
+#liste button{display:flex;gap:8px;width:100%;padding:4px 2px;border:0;background:none;color:var(--encre);font:inherit;text-align:left;cursor:pointer;border-radius:2px}
+#liste button::before{content:counter(lieu);flex:none;width:20px;height:20px;border-radius:50%;background:var(--repere);color:#fff;font:600 11px/20px var(--texte);text-align:center;font-variant-numeric:tabular-nums}
+#liste button:hover,#liste button[aria-current=true]{background:#fff}
+#liens{font-size:12px!important}
+#liens a{color:var(--repere)}
+/* Rideau */
+#rideau{position:absolute;z-index:900;top:0;bottom:0;left:50%;width:4px;margin-left:-2px;cursor:ew-resize;background:var(--cartouche);box-shadow:0 0 0 1px rgba(0,0,0,.55);touch-action:none;outline:none}
+#rideau[hidden]{display:none}
+#rideau::before{content:"";position:absolute;inset:0 -14px}
+#rideau .poignee{position:absolute;left:50%;top:50%;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;background:var(--cartouche);border:2px solid var(--repere);box-sizing:border-box;box-shadow:0 1px 6px rgba(0,0,0,.5)}
+#rideau .poignee::before{content:"\2194";position:absolute;inset:0;display:grid;place-items:center;font:600 20px/1 var(--texte);color:var(--encre)}
+#rideau:focus-visible .poignee{outline:3px solid var(--repere);outline-offset:2px}
+#rideau .etq{position:absolute;bottom:52px;padding:2px 8px;border-radius:2px;background:rgba(243,241,234,.92);color:var(--encre);font:600 13px/1.5 var(--titre);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;pointer-events:none}
+#rideau .avant{right:14px}#rideau .apres{left:14px}
+/* Repères */
+.repere{box-sizing:border-box;border-radius:50%;background:var(--repere);color:#fff;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.6);font:600 12px/20px var(--texte);text-align:center;font-variant-numeric:tabular-nums;cursor:pointer}
+.oblique{box-sizing:border-box;background:var(--oblique);border:2px solid #fff;border-radius:3px;box-shadow:0 1px 5px rgba(0,0,0,.6);cursor:pointer}
+.oblique::after{content:"";position:absolute;left:5px;top:4px;width:8px;height:8px;border:2px solid #fff;border-radius:50%;box-sizing:border-box}
+.repere:focus-visible,.oblique:focus-visible{outline:3px solid #fff;outline-offset:2px}
+/* Notice d'un lieu */
+#notice{position:absolute;z-index:1000;right:12px;bottom:58px;width:min(380px,calc(100% - 24px));box-sizing:border-box;background:var(--cartouche);border-left:5px solid var(--repere);border-radius:2px;padding:11px 40px 12px 13px;box-shadow:0 2px 12px rgba(0,0,0,.5)}
+#notice[hidden]{display:none}
+#notice h2{margin:0;font:600 19px/1.15 var(--titre);letter-spacing:.02em;text-transform:uppercase}
+#notice p{margin:6px 0 0;font-size:13.5px;line-height:1.45;color:var(--encre)}
+#notice .actions{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
+#notice .actions button{padding:5px 9px;border:1px solid var(--filet);border-radius:2px;background:#fff;color:var(--encre);font:500 12.5px var(--texte);cursor:pointer}
+#notice .actions button[aria-pressed=true]{background:var(--repere);border-color:var(--repere);color:#fff}
+.fermer{position:absolute;top:7px;right:7px;width:28px;height:28px;border:1px solid var(--filet);border-radius:2px;background:transparent;color:var(--encre);font:600 18px/1 var(--texte);cursor:pointer}
+.fermer:hover{background:#fff}
+/* Visionneuse des photos obliques */
+#visio{position:absolute;z-index:1200;inset:0;background:rgba(10,11,13,.93);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;box-sizing:border-box}
+#visio[hidden]{display:none}
+#visio img{max-width:100%;max-height:calc(100% - 70px);object-fit:contain;box-shadow:0 2px 24px #000;background:#222}
+#visio p{margin:10px 0 0;color:#e9e6dc;font-size:13.5px;text-align:center;max-width:70ch}
+#visio a{color:#9cc7e6}
+#visio .fermer{top:12px;right:12px;background:var(--cartouche);width:36px;height:36px}
+@media (max-width:640px){
+  #cartouche{width:calc(100% - 24px);max-height:46%}
+  #notice{bottom:12px;right:12px}
+}
+</style>
+</head>
+<body>
+<div id="carte" tabindex="0" aria-label="Carte de Nantes"></div>
+<section id="cartouche" aria-label="Légende et réglages">
+  <button id="plier" type="button" title="Replier le cartouche" aria-expanded="true">–</button>
+  <h1 id="titre">Nantes remonte le temps</h1>
+  <p id="chapo"></p>
+  <div class="bloc">
+    <span class="lbl">Année affichée</span>
+    <div class="seg" id="annees" role="group" aria-label="Année affichée"></div>
+    <label for="fond">Comparer avec</label>
+    <select id="fond"></select>
+    <div id="reglages">
+      <div class="seg" id="modes" role="group" aria-label="Mode de comparaison">
+        <button type="button" data-m="rideau" aria-pressed="true">Rideau</button>
+        <button type="button" data-m="fondu" aria-pressed="false">Transparence</button>
+      </div>
+      <div id="bloc-opacite" hidden>
+        <label for="opacite" id="lbl-opacite">Opacité</label>
+        <input id="opacite" type="range" min="0" max="100" value="55">
+      </div>
+    </div>
+  </div>
+  <div id="marge">
+    <span>Mission</span><span id="mission"></span>
+    <span>Résolution</span><span id="res"></span>
+    <span>Lambert-93</span><span id="xy">survolez la carte</span>
+    <span>WGS 84</span><span id="ll">–</span>
+  </div>
+  <div class="bloc">
+    <label class="case"><input type="checkbox" id="montrer" checked> Repères et photos obliques</label>
+  </div>
+  <details class="bloc" id="lieux" open>
+    <summary>Ce qui a changé : la Loire comblée et le reste</summary>
+    <ol id="liste"></ol>
+  </details>
+  <p class="bloc" id="liens">Photographies : IGN, <a href="https://remonterletemps.ign.fr/" target="_blank" rel="noopener">Remonter le temps</a>. Assemblage : Claude (Anthropic), à la demande de Matthieu. <a href="demarche.html" target="_blank" rel="noopener">Comment c'est fait</a> · <a href="sources.html" target="_blank" rel="noopener">Sources</a></p>
+</section>
+<div id="rideau" role="slider" tabindex="0" aria-label="Limite entre les deux images" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" hidden>
+  <span class="poignee" aria-hidden="true"></span>
+  <span class="etq avant" id="etq1"></span><span class="etq apres" id="etq2"></span>
+</div>
+<aside id="notice" aria-live="polite" hidden>
+  <button class="fermer" id="fermer" type="button" title="Fermer" aria-label="Fermer la notice">×</button>
+  <h2 id="n-titre"></h2>
+  <p id="n-texte"></p>
+  <div class="actions" id="n-actions"></div>
+</aside>
+<div id="visio" role="dialog" aria-modal="true" aria-label="Photographie oblique" hidden>
+  <button class="fermer" id="v-fermer" type="button" title="Fermer" aria-label="Fermer la photographie">×</button>
+  <img id="v-img" alt="">
+  <p id="v-leg"></p>
+</div>
+<script src="leaflet.js"></script>
+<script src="tiles1923.js"></script>
+<script src="tiles1947.js"></script>
+<script src="tiles1965.js"></script>
+<script src="lieux.js"></script>
+<script>
+(function(){
+  // Grille commune aux trois dates : Lambert-93, niveau 8 = 5 cm par pixel, tuiles de 2048 px
+  var X0=347500, Y1=6698500, NZ=8, TS=2048, R0=0.05*Math.pow(2,NZ), ZMAX=9;
+  function el(id){return document.getElementById(id);}
+  function nat(idx){var n=0;Object.keys(idx||{}).forEach(function(k){var z=parseInt(k,10);if(z>n)n=z;});return n;}
+  var ANS={
+    '1923':{idx:window.TILES1923,dir:'tiles1923/',nom:'1923',chapo:"La Loire coule encore au pied du château et l'Erdre traverse la ville à ciel ouvert. 93 clichés pris vers 1923 par la Compagnie aérienne française, avant les comblements de 1926 à 1946.",mission:"CAF A106, vers 1923, 1/10 000",res:"40 cm par pixel"},
+    '1947':{idx:window.TILES1947,dir:'tiles1947/',nom:'1947',chapo:"Septembre 1947 : les bras de la Loire viennent d'être comblés et la ville panse les bombardements de 1943. Une couverture au 1/1500, par zones, où l'on distingue les wagons et les rangs des jardins.",mission:"IGN CDP 2768, sept.-oct. 1947, 1/1500",res:"10 cm par pixel"},
+    '1965':{idx:window.TILES1965,dir:'tiles1965/',nom:'1965',chapo:"Le 8 août 1965, un avion photographie le centre de Nantes à 300 mètres du sol : 209 clichés au 1/2000. On compte les voitures et les tuiles des toits.",mission:"IGN CDP 9403, 8 août 1965, 1/2000",res:"10 cm par pixel"}
+  };
+  var ORDRE=['1923','1947','1965'].filter(function(a){return ANS[a].idx;});
+  var FONDS=[
+    {v:'ign:ORTHOIMAGERY.ORTHOPHOTOS',nom:"Aujourd'hui (photo IGN)",court:"Aujourd'hui",fmt:'image/jpeg'},
+    {v:'ign:GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2',nom:"Aujourd'hui (plan IGN)",court:'Plan IGN',fmt:'image/png'},
+    {v:'ign:ORTHOIMAGERY.ORTHOPHOTOS.1950-1965',nom:'Années 1950 (orthophoto IGN)',court:'Années 1950',fmt:'image/png'},
+    {v:'ign:GEOGRAPHICALGRIDSYSTEMS.ETATMAJOR40',nom:"Carte d'état-major (XIXe siècle)",court:'État-major',fmt:'image/jpeg'}
+  ];
+  var crs=L.extend({},L.CRS.Simple,{code:'EPSG:2154',transformation:new L.Transformation(1/R0,-X0/R0,-1/R0,Y1/R0)});
+  var map=L.map('carte',{crs:crs,minZoom:0,maxZoom:ZMAX,zoomSnap:0.5,zoomDelta:0.5,attributionControl:false,zoomControl:false,maxBoundsViscosity:0.6});
+  L.control.zoom({position:'bottomright',zoomInTitle:'Zoomer',zoomOutTitle:'Dézoomer'}).addTo(map);
+  L.control.scale({imperial:false,position:'bottomleft',maxWidth:160}).addTo(map);
+  var Couche=L.TileLayer.extend({
+    getTileUrl:function(c){var key=c.z+'/'+c.x+'/'+c.y,t=this.options.idx[key];if(t===undefined)return '';return this.options.dir+key+(t?'.webp':'.jpg');},
+    createTile:function(c,done){var key=c.z+'/'+c.x+'/'+c.y;
+      if(this.options.idx[key]!==undefined) return L.TileLayer.prototype.createTile.call(this,c,done);
+      var d=document.createElement('div');setTimeout(function(){done(null,d)},0);return d;}
+  });
+  map.createPane('dessous').style.zIndex=240;
+  map.createPane('photo').style.zIndex=250;
+  function couche(a,pane){return new Couche('',{idx:ANS[a].idx,dir:ANS[a].dir,pane:pane,tileSize:TS,minZoom:0,maxNativeZoom:nat(ANS[a].idx),maxZoom:ZMAX,keepBuffer:1,updateWhenZooming:false,updateWhenIdle:false});}
+  var WMS='https://data.geopf.fr/wms-r/wms';
+  function coucheFond(v){
+    if(v.indexOf('ign:')===0){var f=FONDS.filter(function(q){return q.v===v;})[0];
+      return L.tileLayer.wms(WMS,{layers:v.slice(4),format:f.fmt,transparent:false,version:'1.3.0',tileSize:512,maxZoom:ZMAX,pane:'dessous',updateWhenIdle:false});}
+    return couche(v,'dessous');}
+  function nomFond(v){if(!v)return '';if(v.indexOf('ign:')===0)return FONDS.filter(function(q){return q.v===v;})[0].court;return v;}
+
+  var an=null,photo=null,fond=null,vfond='',mode='rideau',pos=0.5;
+  var volet=map.getPane('photo'),rideau=el('rideau');
+
+  // Lambert-93 <-> longitude/latitude (projection conique conforme, ellipsoïde GRS80)
+  var Ln=0.7256077650532670,LC=11754255.426096,Lxs=700000,Lys=12655612.049876,Le=0.0818191910428158;
+  function versWgs(x,y){var dx=x-Lxs,dy=y-Lys,Rr=Math.sqrt(dx*dx+dy*dy),g=Math.atan(-dx/dy),lon=g/Ln+3*Math.PI/180,Li=-Math.log(Rr/LC)/Ln;
+    var phi=2*Math.atan(Math.exp(Li))-Math.PI/2;
+    for(var i=0;i<8;i++){phi=2*Math.atan(Math.pow((1+Le*Math.sin(phi))/(1-Le*Math.sin(phi)),Le/2)*Math.exp(Li))-Math.PI/2;}
+    return [lon*180/Math.PI,phi*180/Math.PI];}
+  function versL93(lon,lat){var phi=lat*Math.PI/180,l=lon*Math.PI/180;
+    var Li=Math.log(Math.tan(Math.PI/4+phi/2)*Math.pow((1-Le*Math.sin(phi))/(1+Le*Math.sin(phi)),Le/2));
+    var Rr=LC*Math.exp(-Ln*Li),g=Ln*(l-3*Math.PI/180);return [Lxs+Rr*Math.sin(g),Lys-Rr*Math.cos(g)];}
+  function ll(lon,lat){var p=versL93(lon,lat);return L.latLng(p[1],p[0]);}
+  var fr=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0});
+  map.on('mousemove click',function(ev){var x=ev.latlng.lng,y=ev.latlng.lat,w=versWgs(x,y);
+    el('xy').textContent='X '+fr.format(x)+'  Y '+fr.format(y);
+    el('ll').textContent=w[1].toFixed(5).replace('.',',')+'° N  '+Math.abs(w[0]).toFixed(5).replace('.',',')+'° O';});
+
+  function decoupe(){
+    if(!(fond&&mode==='rideau')){volet.style.clipPath='';return;}
+    var s=map.getSize(),o=map.containerPointToLayerPoint([0,0]),x1=o.x+s.x*pos,y1=o.y+s.y;
+    volet.style.clipPath='polygon('+o.x+'px '+o.y+'px,'+x1+'px '+o.y+'px,'+x1+'px '+y1+'px,'+o.x+'px '+y1+'px)';
+    rideau.style.left=(pos*100)+'%';rideau.setAttribute('aria-valuenow',Math.round(pos*100));}
+  map.on('move zoom resize zoomanim',decoupe);
+  function maj(){
+    if(!an)return;
+    var A=ANS[an];
+    el('chapo').textContent=A.chapo;el('mission').textContent=A.mission;el('res').textContent=A.res;
+    Array.prototype.forEach.call(el('annees').children,function(b){b.setAttribute('aria-pressed',String(b.dataset.a===an));});
+    Array.prototype.forEach.call(el('modes').children,function(b){b.setAttribute('aria-pressed',String(b.dataset.m===mode));});
+    el('reglages').hidden=!fond;el('bloc-opacite').hidden=mode!=='fondu';
+    el('lbl-opacite').textContent='Opacité de '+an;
+    rideau.hidden=!(fond&&mode==='rideau');el('etq1').textContent=an;el('etq2').textContent=nomFond(vfond);
+    volet.style.opacity=(fond&&mode==='fondu')?el('opacite').value/100:1;
+    decoupe();
+    var c=map.getCenter(),h='#'+an+(vfond?'/'+encodeURIComponent(nomFond(vfond)):'')+'@'+Math.round(c.lng)+','+Math.round(c.lat)+','+map.getZoom();
+    try{history.replaceState(null,'',h);}catch(e){}
+  }
+  function choisirAn(a){
+    if(a===an)return; an=a;
+    if(photo)map.removeLayer(photo); photo=couche(a,'photo').addTo(map);
+    // la liste "Comparer avec" ne propose pas l'année affichée
+    var s=el('fond'),garde=vfond===a?'':vfond;s.innerHTML='';
+    var o=document.createElement('option');o.value='';o.textContent='Rien (image seule)';s.appendChild(o);
+    ORDRE.forEach(function(q){if(q===a)return;var p=document.createElement('option');p.value=q;p.textContent='Nantes en '+q;s.appendChild(p);});
+    FONDS.forEach(function(q){var p=document.createElement('option');p.value=q.v;p.textContent=q.nom;s.appendChild(p);});
+    s.value=garde;choisirFond(garde,true);maj();
+  }
+  function choisirFond(v,force){
+    if(v===vfond&&!force)return; vfond=v;el('fond').value=v;
+    if(fond){map.removeLayer(fond);fond=null;}
+    if(v)fond=coucheFond(v).addTo(map);
+    maj();
+  }
+  ORDRE.forEach(function(a){var b=document.createElement('button');b.type='button';b.dataset.a=a;b.textContent=a;b.addEventListener('click',function(){choisirAn(a);});el('annees').appendChild(b);});
+  el('fond').addEventListener('change',function(){choisirFond(this.value);});
+  Array.prototype.forEach.call(el('modes').children,function(b){b.addEventListener('click',function(){mode=b.dataset.m;maj();});});
+  el('opacite').addEventListener('input',maj);
+  map.on('moveend',maj);
+  // Rideau : souris, doigt, clavier
+  var tire=false;
+  rideau.addEventListener('pointerdown',function(e){tire=true;rideau.setPointerCapture(e.pointerId);e.preventDefault();});
+  rideau.addEventListener('pointermove',function(e){if(!tire)return;var r=el('carte').getBoundingClientRect();pos=Math.min(0.98,Math.max(0.02,(e.clientX-r.left)/r.width));decoupe();});
+  rideau.addEventListener('pointerup',function(){tire=false;});rideau.addEventListener('pointercancel',function(){tire=false;});
+  rideau.addEventListener('keydown',function(e){var d=e.key==='ArrowLeft'?-0.03:e.key==='ArrowRight'?0.03:0;if(d){pos=Math.min(0.98,Math.max(0.02,pos+d));decoupe();e.preventDefault();}});
+  var bouton=el('plier'),carton=el('cartouche');
+  bouton.addEventListener('click',function(){var p=carton.classList.toggle('plie');bouton.textContent=p?'+':'–';bouton.setAttribute('aria-expanded',String(!p));bouton.title=p?'Déplier le cartouche':'Replier le cartouche';});
+
+  // Lieux et photos obliques
+  var reperes=L.layerGroup().addTo(map),courant=-1;
+  function ouvrir(i,voler){
+    var l=window.LIEUX[i];courant=i;
+    el('n-titre').textContent=l.t;el('n-texte').textContent=l.x;
+    var act=el('n-actions');act.innerHTML='';
+    (l.voir||[]).forEach(function(v){var b=document.createElement('button');b.type='button';b.textContent=v[0]+' ↔ '+nomFond(v[1]);
+      b.addEventListener('click',function(){if(ANS[v[0]]){choisirAn(v[0]);choisirFond(v[1]);mode='rideau';pos=0.5;maj();}});act.appendChild(b);});
+    el('notice').hidden=false;
+    Array.prototype.forEach.call(el('liste').querySelectorAll('button'),function(b,k){b.setAttribute('aria-current',String(k===i));});
+    if(voler){if(l.an&&ANS[l.an]&&l.an!==an)choisirAn(l.an);if(l.fond!==undefined&&(l.fond.indexOf('ign:')===0||ANS[l.fond]))choisirFond(l.fond);
+      map.flyTo(ll(l.p[0],l.p[1]),l.z||5.5,{duration:1.2});}
+  }
+  el('fermer').addEventListener('click',function(){el('notice').hidden=true;courant=-1;});
+  (window.LIEUX||[]).forEach(function(l,i){
+    var li=document.createElement('li'),b=document.createElement('button');b.type='button';b.textContent=l.t;b.addEventListener('click',function(){ouvrir(i,true);});li.appendChild(b);el('liste').appendChild(li);
+    var m=L.marker(ll(l.p[0],l.p[1]),{icon:L.divIcon({className:'repere',html:String(i+1),iconSize:[24,24]}),title:l.t,alt:l.t,keyboard:true}).addTo(reperes);
+    m.on('click',function(){ouvrir(i,false);});
+  });
+  function voirOblique(o){el('v-img').src='';el('v-img').src='obliques/'+o.f;el('v-img').alt=o.t;
+    el('v-leg').innerHTML='';var t=document.createElement('span');t.textContent=o.t+' ';var a=document.createElement('a');a.href=o.u;a.target='_blank';a.rel='noopener';a.textContent='Voir sur Remonter le temps';
+    el('v-leg').appendChild(t);el('v-leg').appendChild(a);el('visio').hidden=false;el('v-fermer').focus();}
+  (window.OBLIQUES||[]).forEach(function(o){
+    var m=L.marker(ll(o.p[0],o.p[1]),{icon:L.divIcon({className:'oblique',iconSize:[22,20]}),title:'Photo oblique : '+o.t,alt:'Photo oblique : '+o.t,keyboard:true}).addTo(reperes);
+    m.on('click',function(){voirOblique(o);});
+  });
+  function fermerVisio(){el('visio').hidden=true;el('carte').focus();}
+  el('v-fermer').addEventListener('click',fermerVisio);
+  el('visio').addEventListener('click',function(e){if(e.target===el('visio'))fermerVisio();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(!el('visio').hidden)fermerVisio();else el('notice').hidden=true;}});
+  el('montrer').addEventListener('change',function(){if(this.checked)reperes.addTo(map);else map.removeLayer(reperes);});
+
+  // Vue de départ : le centre, de la place du Commerce à la gare ; ou l'adresse #1923/Aujourd'hui@x,y,z
+  var emprise=L.latLngBounds([6682500,347500],[6698500,363500]);map.setMaxBounds(emprise.pad(0.3));
+  var h=decodeURIComponent(location.hash.slice(1)),mh=h.match(/^(\d{4})(?:\/([^@]*))?(?:@(\d+),(\d+),([\d.]+))?$/);
+  var depart=(mh&&ANS[mh[1]])?mh[1]:(ANS['1923']?'1923':ORDRE[0]);
+  if(mh&&mh[3])map.setView([+mh[4],+mh[3]],+mh[5]);else map.setView(ll(-1.5545,47.2140),4.5);
+  choisirAn(depart);
+  var f0=FONDS[0].v;
+  if(mh&&mh[2]!==undefined){f0='';ORDRE.concat(FONDS.map(function(q){return q.v;})).forEach(function(v){if(nomFond(v)===mh[2])f0=v;});}
+  if(f0!==depart)choisirFond(f0);
+})();
+</script>
+</body>
+</html>
